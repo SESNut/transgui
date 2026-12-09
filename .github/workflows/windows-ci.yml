@@ -16,14 +16,8 @@ concurrency:
 
 jobs:
   windows-build:
-    name: Build / Windows / ${{ matrix.arch }}
+    name: Build / Windows / x86_64
     runs-on: windows-2022
-    strategy:
-      fail-fast: false
-      matrix:
-        arch:
-          - x86
-          - x86_64
 
     steps:
       - uses: actions/checkout@v7
@@ -37,37 +31,12 @@ jobs:
           $ErrorActionPreference = 'Stop'
           $ProgressPreference = 'SilentlyContinue'
 
-          $lazarusArgs = @(
-            'install',
-            'lazarus',
-            '--version=2.2.6',
-            '--yes',
-            '--no-progress'
-          )
-          if ('${{ matrix.arch }}' -eq 'x86') {
-            $lazarusArgs += '--x86'
-          }
-
-          & choco @lazarusArgs
+          & choco install lazarus `
+            --version=2.2.6 `
+            --yes `
+            --no-progress
           if ($LASTEXITCODE -ne 0) {
             throw "Failed to install Lazarus: $LASTEXITCODE"
-          }
-
-          & choco install innosetup `
-            --version=5.6.1 `
-            --allow-downgrade `
-            --yes `
-            --no-progress
-          if ($LASTEXITCODE -ne 0) {
-            throw "Failed to install Inno Setup: $LASTEXITCODE"
-          }
-
-          & choco install inno-download-plugin `
-            --version=1.5.1 `
-            --yes `
-            --no-progress
-          if ($LASTEXITCODE -ne 0) {
-            throw "Failed to install Inno Download Plugin: $LASTEXITCODE"
           }
 
           & choco install zip `
@@ -86,9 +55,9 @@ jobs:
             throw "Failed to install UPX: $LASTEXITCODE"
           }
 
-      - name: Build and test Windows artifacts
+      - name: Build and test Windows artifact
         shell: pwsh
-        run: .\.github\scripts\build-windows.ps1 -Architecture '${{ matrix.arch }}'
+        run: .\.github\scripts\build-windows.ps1 -Architecture 'x86_64'
 
       - name: Print SHA-256 checksums
         shell: pwsh
@@ -102,8 +71,6 @@ jobs:
 
       - uses: actions/upload-artifact@v7
         with:
-          name: transgui-windows-${{ matrix.arch }}
-          path: |
-            Release/transgui-*.zip
-            Release/transgui-*-setup*.exe
+          name: transgui-windows-x86_64
+          path: Release/transgui-*.zip
           if-no-files-found: error
