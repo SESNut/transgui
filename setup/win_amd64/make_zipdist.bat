@@ -14,21 +14,39 @@ set /p "PROG_VER="<..\..\VERSION.txt
 if not defined PROG_VER goto err
 
 if defined LAZARUS_PCP (
+    lazbuild --add-package ../../trcomp.lpk "--lazarusdir=%LAZARUS_DIR%" "--pcp=%LAZARUS_PCP%"
+    if errorlevel 1 goto err
     lazbuild -B ../../trcomp.lpk "--lazarusdir=%LAZARUS_DIR%" "--pcp=%LAZARUS_PCP%"
     if errorlevel 1 goto err
     lazbuild -B ../../transgui.lpi "--lazarusdir=%LAZARUS_DIR%" "--pcp=%LAZARUS_PCP%"
 ) else (
+    lazbuild --add-package ../../trcomp.lpk
+    if errorlevel 1 goto err
+    lazbuild -B ../../trcomp.lpk
+    if errorlevel 1 goto err
     lazbuild -B ../../transgui.lpi
 )
 if errorlevel 1 goto err
-make "PROG_VER=%PROG_VER%" -C ../.. clean
+
+upx --best --compress-resources=0 ..\..\transgui.exe
 if errorlevel 1 goto err
-make "PROG_VER=%PROG_VER%" -C ../.. all
+
+if not (%CODECERT%) == () (
+  signtool.exe sign /d "Transmission Remote GUI" /du "https://github.com/transmission-remote-gui/transgui" /f "%CODECERT%" /fd sha256 /tr "http://timestamp.digicert.com" /td sha256 /v ..\..\transgui.exe
+  if errorlevel 1 goto err
+)
+
+if not exist ..\..\Release mkdir ..\..\Release
+del /q ..\..\Release\transgui-%PROG_VER%-x86_64-win64.zip 2>nul
+zip -9 -j ..\..\Release\transgui-%PROG_VER%-x86_64-win64.zip ..\..\transgui.exe ..\..\LICENSE.txt ..\..\README.md ..\..\history.txt
 if errorlevel 1 goto err
-upx --best ../../transgui.exe
-if errorlevel 1 goto err
-make "PROG_VER=%PROG_VER%" -C ../.. zipdist
-if errorlevel 1 goto err
+pushd ..\..
+zip -9 -r Release\transgui-%PROG_VER%-x86_64-win64.zip lang -x "*.po"
+if errorlevel 1 (
+  popd
+  goto err
+)
+popd
 
 if not defined CI pause
 exit /b 0
