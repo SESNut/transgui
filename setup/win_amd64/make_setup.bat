@@ -20,16 +20,18 @@ set /p "PROG_VER="<..\..\VERSION.txt
 if not defined PROG_VER goto err
 
 if defined LAZARUS_PCP (
+    lazbuild --add-package ../../trcomp.lpk "--lazarusdir=%LAZARUS_DIR%" "--pcp=%LAZARUS_PCP%"
+    if errorlevel 1 goto err
     lazbuild -B ../../trcomp.lpk "--lazarusdir=%LAZARUS_DIR%" "--pcp=%LAZARUS_PCP%"
     if errorlevel 1 goto err
     lazbuild -B ../../transgui.lpi "--lazarusdir=%LAZARUS_DIR%" "--pcp=%LAZARUS_PCP%"
 ) else (
+    lazbuild --add-package ../../trcomp.lpk
+    if errorlevel 1 goto err
+    lazbuild -B ../../trcomp.lpk
+    if errorlevel 1 goto err
     lazbuild -B ../../transgui.lpi
 )
-if errorlevel 1 goto err
-make "PROG_VER=%PROG_VER%" -C ../.. clean
-if errorlevel 1 goto err
-make "PROG_VER=%PROG_VER%" -C ../.. all
 if errorlevel 1 goto err
 
 if not (%CODECERT%) == () (
