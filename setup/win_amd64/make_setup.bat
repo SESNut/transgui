@@ -24,13 +24,13 @@ if defined LAZARUS_PCP (
     if errorlevel 1 goto err
     lazbuild -B ../../trcomp.lpk "--lazarusdir=%LAZARUS_DIR%" "--pcp=%LAZARUS_PCP%"
     if errorlevel 1 goto err
-    lazbuild -B ../../transgui.lpi "--lazarusdir=%LAZARUS_DIR%" "--pcp=%LAZARUS_PCP%"
+    lazbuild -B --output=../../transgui.exe ../../transgui.lpi "--lazarusdir=%LAZARUS_DIR%" "--pcp=%LAZARUS_PCP%"
 ) else (
     lazbuild --add-package ../../trcomp.lpk
     if errorlevel 1 goto err
     lazbuild -B ../../trcomp.lpk
     if errorlevel 1 goto err
-    lazbuild -B ../../transgui.lpi
+    lazbuild -B --output=../../transgui.exe ../../transgui.lpi
 )
 if errorlevel 1 goto err
 
