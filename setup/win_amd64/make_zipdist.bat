@@ -18,15 +18,25 @@ if defined LAZARUS_PCP (
     if errorlevel 1 goto err
     lazbuild -B ../../trcomp.lpk "--lazarusdir=%LAZARUS_DIR%" "--pcp=%LAZARUS_PCP%"
     if errorlevel 1 goto err
-    lazbuild -B --output=../../transgui.exe ../../transgui.lpi "--lazarusdir=%LAZARUS_DIR%" "--pcp=%LAZARUS_PCP%"
+    lazbuild -B ../../transgui.lpi "--lazarusdir=%LAZARUS_DIR%" "--pcp=%LAZARUS_PCP%"
 ) else (
     lazbuild --add-package ../../trcomp.lpk
     if errorlevel 1 goto err
     lazbuild -B ../../trcomp.lpk
     if errorlevel 1 goto err
-    lazbuild -B --output=../../transgui.exe ../../transgui.lpi
+    lazbuild -B ../../transgui.lpi
 )
 if errorlevel 1 goto err
+
+if not exist ..\..\transgui.exe (
+    for /f "delims=" %%F in ('dir /b /s ..\..\transgui.exe 2^>nul') do (
+        copy /y "%%F" ..\..\transgui.exe >nul
+        goto :exe_ready
+    )
+    echo Built transgui.exe was not found anywhere under repository root.
+    goto err
+)
+:exe_ready
 
 upx --best --compress-resources=0 ..\..\transgui.exe
 if errorlevel 1 goto err
